@@ -1,0 +1,29 @@
+/* 01 Header · 상단 바 (원본 "Top Bar") — 배경 rgb(41,55,49), 좌우 20px, 요소 간격 10px [확인] */
+import Image from "next/image";
+import { FixedColumn } from "@/components/layout/MobileShell";
+import { header } from "@/content/cheonan";
+
+export function Header() {
+  return (
+    <FixedColumn edge="top">
+      <header
+        className="flex items-center justify-between bg-topbar text-white"
+        style={{ height: "var(--header-h)", padding: "var(--pad-topbar)", gap: "var(--gap-topbar)" }}
+      >
+        <a href="#top" className="flex min-w-0 items-center">
+          {header.logo.src ? (
+            <Image src={header.logo.src} alt={header.logo.alt} width={120} height={28} priority className="h-7 w-auto" />
+          ) : (
+            <span className="truncate text-[15px] font-bold tracking-[-0.04em]">{header.brandText}</span>
+          )}
+        </a>
+        <a
+          href={header.cta.href}
+          className="type-hero-button shrink-0 rounded-full border border-white/40 px-3.5 py-1.5"
+        >
+          {header.cta.label}
+        </a>
+      </header>
+    </FixedColumn>
+  );
+}

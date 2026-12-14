@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-topbar: var(--c-topbar);
+  --color-attorneys: var(--c-attorneys-bg);
+  --color-closing: var(--c-closing-bg);
+  --color-cases: var(--c-cases-bg);
+  --color-footer-line: var(--c-footer-line);
+  --color-sub: var(--c-text-sub);
+  --color-footer-sub: var(--c-footer-sub);
+  --color-ink: var(--c-text);
+  --color-page: var(--c-page);
+  --color-line: var(--c-line);
+  --color-button: var(--c-button);
+  --color-button-text: var(--c-button-text);
+  --font-sans: var(--font-main);
+}
+
+html {
+  background: var(--c-outside);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--c-outside);
+  color: var(--c-text);
+  font-family: var(--font-main);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 공통 500px 열 */
+.app-column {
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+}
+
+/* 고정 상단 바에 앵커 제목이 가리지 않게 */
+[id] {
+  scroll-margin-top: calc(var(--header-h) + var(--safe-top) + 8px);
+}
+
+/* 스크롤 등장 효과 */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* 입력 중(가상 키보드)에는 하단 고정 버튼을 숨겨 입력·제출 버튼을 가리지 않게 */
+body:has(form :focus) .floating-cta { display: none; }
+
+/* 개발용 섹션 경계 표시 (NEXT_PUBLIC_SHOW_SECTIONS=1, 개발 서버에서만) */
+.dev-section { position: relative; outline: 1px dashed rgba(255, 0, 80, 0.6); outline-offset: -1px; }
+.dev-section > .dev-section-label {
+  position: absolute; left: 4px; top: 4px; z-index: 30;
+  background: rgba(255, 0, 80, 0.85); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 3px;
+  pointer-events: none;
+}
