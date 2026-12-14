@@ -5,11 +5,16 @@
     반드시 운영자/담당 변호사 확인 후 수정한다.
   ⚠ 폼 수신처나 비밀키는 여기에 넣지 않는다. (서버 환경 변수 전용)
 */
+import type { ImageAsset } from "./types";
 
 export const site = {
   defaultTitle: "법무법인 피앤엘 P&L",
   defaultDescription:
     "엘리트 검사 출신 박상우 변호사. 좋은 자리를 마다하고, 고향 충청에서 사명감으로 일합니다.",
+
+  /** 로고 이미지. 원본 파일을 받으면 src 를 지정. null 이면 logoText 글자로 표시 */
+  logo: { src: null, alt: "P&L" } as ImageAsset,
+  logoText: "P&L",
 
   /** 푸터 상호 */
   firmName: "법률사무소 피앤엘",

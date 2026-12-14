@@ -14,6 +14,15 @@
   --color-line: var(--c-line);
   --color-button: var(--c-button);
   --color-button-text: var(--c-button-text);
+  --color-hero-button: var(--c-hero-button);
+  --color-outline: var(--c-outline);
+  --color-card-line: var(--c-card-line);
+  --color-input: var(--c-input-bg);
+  --color-input-line: var(--c-input-line);
+  --color-label: var(--c-label);
+  --color-required: var(--c-required);
+  --color-stamp: var(--c-stamp);
+  --color-photo-circle: var(--c-photo-circle);
   --font-sans: var(--font-main);
 }
 
@@ -61,6 +70,16 @@ body {
 
 /* 입력 중(가상 키보드)에는 하단 고정 버튼을 숨겨 입력·제출 버튼을 가리지 않게 */
 body:has(form :focus) .floating-cta { display: none; }
+
+/* 사례 티커: 오른쪽 → 왼쪽으로 계속 흐름. 같은 묶음 2벌을 이어 붙여 -50% 이동 */
+@keyframes ticker-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { display: flex; width: max-content; animation: ticker-left var(--ticker-duration, 40s) linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .ticker { overflow-x: auto; }
+  .ticker-track { animation: none; }
+  .ticker-track > [aria-hidden="true"] { display: none; }
+}
 
 /* 개발용 섹션 경계 표시 (NEXT_PUBLIC_SHOW_SECTIONS=1, 개발 서버에서만) */
 .dev-section { position: relative; outline: 1px dashed rgba(255, 0, 80, 0.6); outline-offset: -1px; }

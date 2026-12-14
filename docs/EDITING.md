@@ -14,7 +14,7 @@
 | 변호사 이름·직함·소속·경력·사진 (첫 화면 대표 사진·약력 포함) | `content/attorneys.ts` |
 | 천안 페이지의 제목·본문·버튼·폼 문구·사례·이유 목록, 표시할 변호사와 순서 | `content/cheonan.ts` |
 | 상호, 주소, 사업자번호, 이메일, 운영시간, 개인정보·면책약관 링크, 저작권 문구 | `content/site.ts` |
-| 섹션 순서, 섹션 숨기기 | `app/cheonan/page.tsx` |
+| 섹션 순서, 섹션 숨기기, 하단 고정 버튼 켜고 끄기 | `app/cheonan/page.tsx` |
 | 공통 색, 폰트, 글자 크기·두께·행간·자간, 섹션 여백 | `styles/tokens.css` |
 | 사진·로고 파일 | `public/images/cheonan/` |
 | 섹션 모양(배치) 자체 | `components/sections/cheonan/` (개발자 영역) |
@@ -26,12 +26,12 @@
 | 01 | `01-Header.tsx` | `header`, `floatingCta` | Top Bar |
 | 02 | `02-Hero.tsx` | `hero` | Hero Section |
 | 03 | `03-PracticeAreas.tsx` | `practiceAreas` | Section 02 |
-| 04 | `04-ConsultationTop.tsx` | `consultationTop` | Section 04 문의 |
+| 04 | `04-ConsultationTop.tsx` (→ `Consultation.tsx`) | `consultation` | Section 04 문의 |
 | 05 | `05-CaseResults.tsx` | `caseResults` | Section 03 |
 | 06 | `06-Attorneys.tsx` | `attorneys.list` (+ `content/attorneys.ts`) | Section 06 전문가들 |
 | 07 | `07-Reasons.tsx` | `reasons` | Section 07 이유 |
-| 08 | `08-ConsultationBottom.tsx` | `consultationBottom` | Section 09 |
-| 09 | `09-Closing.tsx` | `closing` | Section 10 + Section 11 |
+| 08 | `08-ConsultationBottom.tsx` (→ `Consultation.tsx`) | `consultation` (04와 같음) | Section 09 |
+| 09 | `09-Closing.tsx` | `closing` | Section 10 + Section 11 + divider |
 | 10 | `10-Footer.tsx` | (`content/site.ts`) | Section 12 |
 | – | 두 폼 공통 | `form` | 상담 폼 |
 
@@ -51,7 +51,8 @@ title: "천안 변호사 박상우",
 lead: ["고향 천안에서 지역주민들을 위한", "최고의 법률 서비스를 제공합니다."],
 ```
 
-**일부만 굵게** — 그 줄을 `[ ]` 로 감싸고, 굵게 할 부분만 `{ strong: "..." }` 로 씁니다.
+**일부만 굵게 / 형광펜 강조** — 그 줄을 `[ ]` 로 감싸고, 굵게 할 부분은 `{ strong: "..." }`,
+노란 형광펜(밑줄) 강조는 `{ mark: "..." }` 로 씁니다.
 ```ts
 closing: [
   "형사 사건을 가장 잘 아는 변호사,",
@@ -59,6 +60,8 @@ closing: [
 ],
 // 한 줄 안에서 일부만 굵게:
 ["형사 사건은 ", { strong: "검사 출신" }, " 변호사와"],
+// 형광펜 강조 (히어로 3번째 줄 등):
+[{ mark: "40년 법조 경력의 전문성" }],
 ```
 
 주의할 점
@@ -67,7 +70,11 @@ closing: [
 - 각 줄 끝의 쉼표 `,` 를 지우지 마세요.
 - 문구가 길어지면 높이는 저절로 늘어납니다(고정 높이 없음).
 
-**상담 폼 문구** (두 폼에 함께 적용): `form` 항목에서 입력칸 안내 문구, 동의 문구, 버튼 문구, 오류 안내를 바꿉니다.
+**상담 폼 문구** (상단·하단 두 폼에 함께 적용): `form` 항목에서 바꿉니다.
+- `consent` 동의 문구와 `[자세히 보기]`
+- `fields` 칸마다 라벨(`label`), 칸 안 안내(`placeholder`), 필수 표시(`required: true` → 빨간 `*`)
+- `submit` 버튼 문구('문의 제출'), `validation`·`errors` 오류 안내
+- 폼 위 제목('신속한 대응이 중요합니다.' 등)은 `consultation` 항목입니다. 상단·하단이 같이 바뀝니다.
 
 **페이지 제목·검색 설명**: `content/site.ts` 의 `defaultTitle`, `defaultDescription`.
 
@@ -99,7 +106,21 @@ portrait: {
 
 전문가 소개 사진의 최대 폭(현재 340px)과 사진·이름·경력 사이 간격은 `styles/tokens.css` 의 `--attorney-…` 변수에서 바꿉니다.
 
-**로고**: `header.logo.src` 에 경로를 넣으면 상단 바 글자 대신 로고가 나옵니다.
+**첫 화면 대표 사진 확대** (`content/attorneys.ts` → `parkSangwoo.hero.photo`)
+```ts
+zoom: 1.41,            // 확대 배율. 1 = 틀에 꽉 차는 기본 크기
+zoomOrigin: "50% 82%", // 이 지점을 중심으로 확대 (가로% 세로%)
+```
+인물을 더 크게: `zoom` 을 키움 / 인물을 더 위로: `zoomOrigin` 세로% 를 줄임.
+
+**원형 프로필 사진** (`content/attorneys.ts` → `portrait`)
+```ts
+zoom: 0.86,   // 원 안 사진 폭 = 원 지름 × 0.86. 키우면 인물이 커짐
+offsetY: 0,   // 원 위쪽에서 띄우는 간격(px). 늘리면 인물이 아래로 내려감
+```
+배경이 투명한 사진을 쓰면 회색 원 배경이 그대로 보입니다.
+
+**로고**: 상단 바는 `content/cheonan.ts` 의 `header.logo.src`, 푸터는 `content/site.ts` 의 `logo.src` 에 경로를 넣으면 글자 대신 로고 이미지가 나옵니다.
 
 ⚠ 이용 권한이 확인된 원본만 씁니다. 사진 속에 글자가 박혀 있다면 가능하면 글자 없는 원본을 받아 문구는 콘텐츠 파일에 씁니다.
 
@@ -138,12 +159,17 @@ export const parkSeungsoo = {
 - **사람 빼기**: `list` 에서 이름만 지우면 화면에서 빠집니다(정보는 파일에 남겨 둬도 됨).
 - 경력은 제공받은 내용만 씁니다. 임의로 추가하지 않습니다.
 
-**사례 카드** — `caseResults.cases`. 비어 있으면 자리표시 2장이 나옵니다.
+**사례 카드 (흐르는 카드)** — `content/cheonan.ts` 의 `caseResults`
 ```ts
-cases: [
-  { id: "case-001", image: { src: "/images/cheonan/case-001.jpg", alt: "사례 설명", focus: "50% 50%" }, caption: "선택 문구" },
+speed: 40,   // 1초에 움직이는 거리(px). 클수록 빠름
+items: [
+  { id: "case-001", title: ["강제추행 재범"], result: "약식명령(벌금형)" },
+  { id: "case-002", title: ["사건명"], note: "(세부 죄명)", result: "결과" },
 ],
 ```
+- 카드는 배열 순서대로 오른쪽에서 왼쪽으로 계속 흐릅니다. 개수 제한이 없고, 적으면 화면을 채울 때까지 자동으로 반복됩니다.
+- `title` 은 줄 배열(두 줄이면 `["첫 줄", "둘째 줄"]`), `note` 는 제목 아래 작은 글(없으면 줄 삭제), `result` 는 빨간 도장 안 문구입니다.
+- 마우스를 올리면 멈추고, 기기에서 '동작 줄이기'를 켠 사용자에게는 멈춘 채 옆으로 넘겨 보는 줄로 보입니다.
 
 **선택 이유** — `reasons.items` (`no`, `title`, `body`).
 **형사 분야** — `practiceAreas.items` (`label`).
@@ -163,6 +189,9 @@ cases: [
 ⚠ `04 ConsultationTop` 의 앵커 `#form` 은 모든 '문의 남기기' 버튼의 이동 대상입니다.
 이 섹션을 숨기면 버튼이 갈 곳이 없어지므로, 숨길 때는 `content/cheonan.ts` 의 `href: "#form"` 들을 `"#form-bottom"` 으로 바꿉니다.
 
+**하단 고정 '문의 남기기' 버튼**: 원본에 없어서 꺼 두었습니다. 같은 파일의 `const SHOW_FLOATING_CTA = false;` 를 `true` 로 바꾸면 켜집니다.
+**상단 바 오른쪽 버튼**: `content/cheonan.ts` 의 `header.cta` 가 `null` 이면 숨김, `{ label: "문의 남기기", href: "#form" }` 로 바꾸면 보입니다.
+
 **섹션 경계 보기(개발 중에만)**: 프로젝트 폴더에 `.env.local` 파일을 만들고
 `NEXT_PUBLIC_SHOW_SECTIONS=1` 한 줄을 넣은 뒤 `npm run dev` 를 다시 실행하면 섹션마다 이름표와 점선이 보입니다. 배포 화면에는 절대 나오지 않습니다.
 
@@ -171,7 +200,7 @@ cases: [
 ## 6. 공통 색·폰트·글자 크기·여백 바꾸기
 
 모두 `styles/tokens.css` 에 있습니다. 바꾸면 그 값을 쓰는 모든 곳이 함께 바뀝니다.
-주석의 `[확인]` 은 Framer 에서 확인한 값, `[임시]` 는 아직 캡처로 확정하지 않은 값입니다.
+주석의 `[확인]` 은 Framer 에서 확인한 값, `[측정]` 은 운영자가 준 모바일 캡처에서 잰 값, `[임시]` 는 아직 근거 자료가 없는 값입니다.
 
 **색** — 예: 상단 바 색
 ```css
@@ -183,6 +212,11 @@ cases: [
 .type-attorney-name { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
 ```
 - `font-size` 크기(px), `font-weight` 두께(300 가늘게 ~ 700 굵게), `line-height` 행간(1.3 = 130%), `letter-spacing` 자간(-0.03em = -3%)
+
+**글자 크기 단계** — 모든 글자는 `--fs-12` ~ `--fs-40` 단계 중 하나만 씁니다. 단계 값을 바꾸면 그 단계를 쓰는 곳이 모두 함께 바뀝니다.
+**간격 단계** — `--sp-4` ~ `--sp-120`. 섹션 파일에는 숫자를 직접 쓰지 않고 이 단계를 씁니다.
+**모서리** — `--radius-sm`(도장) `--radius-md`(히어로 버튼) `--radius-lg`(카드) `--radius-xl`(입력칸·제출 버튼).
+**첫 화면(히어로)** — 440px 보다 좁은 폰에서는 사진 위 글자·여백이 화면 폭에 맞춰 같은 비율로 작아집니다(얼굴을 가리지 않도록). 440px 이상에서는 커지지 않습니다. 이 규칙은 `tokens.css` 맨 아래 `.hero` 부분에 있습니다.
 
 **섹션 여백** — 위 오른쪽 아래 왼쪽 순서입니다.
 ```css

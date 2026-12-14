@@ -1,53 +1,39 @@
-/* 02 Hero · 첫 화면 — 내부여백 60px 0 60px 0, 요소 간격 10px [확인]
-   대표 사진(원본 864×1413)을 원본 비율 그대로 전체 폭으로 깔고, 위쪽 밝은 하늘 영역에 제목을 얹는다.
-   위쪽 60px 여백은 사진 안 문구 시작 위치(--hero-text-top)로 적용. 배치는 원본 캡처 확인 전 [임시]. */
-import { Section } from "@/components/layout/Section";
-import { Media } from "@/components/ui/Media";
+/* 02 Hero · 첫 화면 — 사진 위에 제목·설명·버튼(왼쪽 위)과 약력(오른쪽 아래)을 얹는다 [측정]
+   사진 확대·기준점: content/attorneys.ts parkSangwoo.hero.photo / 문구: content/cheonan.ts hero */
+import { CoverImage } from "@/components/ui/CoverImage";
 import { Lines } from "@/components/ui/Lines";
 import { ButtonLink } from "@/components/ui/Button";
-import { Reveal } from "@/components/ui/Reveal";
 import { hero } from "@/content/cheonan";
 
 export function Hero() {
   const p = hero.profile;
   return (
-    <Section
-      id="hero" name="02 Hero" pad="--pad-hero" gap="--gap-hero"
-      className="bg-page text-ink" labelledBy="hero-title" style={{ paddingTop: 0 }}
-    >
-      <div className="relative">
-        <Media image={p.photo} ratio="864 / 1413" priority />
-        <div
-          className="absolute inset-x-0 top-0 px-[var(--inner-x)] text-center"
-          style={{ paddingTop: "var(--hero-text-top)" }}
-        >
-          <p className="type-hero-eyebrow text-sub">{hero.eyebrow}</p>
-          <h1 id="hero-title" className="type-hero-title mt-2">{hero.title}</h1>
-          <ul className="type-hero-point mt-3">
-            {hero.points.map((pt) => (
-              <li key={pt}>{pt}</li>
-            ))}
-          </ul>
-        </div>
+    <section id="hero" data-section="02 Hero" aria-labelledby="hero-title" className="hero relative overflow-hidden bg-page"
+      style={{ aspectRatio: "var(--hero-ratio)" }}>
+      <CoverImage image={p.photo} priority />
+
+      {/* 왼쪽 위: 제목 3줄 · 설명 · 버튼 (요소 간격 10px [확인]) */}
+      <div className="relative flex flex-col items-start text-ink"
+        style={{ padding: "var(--hero-text-top) var(--hero-text-x) 0", gap: "var(--gap-hero)" }}>
+        <h1 id="hero-title" className="type-hero-title flex flex-col" style={{ gap: "var(--gap-hero)" }}>
+          <Lines lines={hero.title} />
+        </h1>
+        <p className="type-hero-lead">
+          <Lines lines={hero.lead} strongClass="font-bold" />
+        </p>
+        <ButtonLink href={hero.cta.href} className="hero-button">{hero.cta.label}</ButtonLink>
       </div>
 
-      <div className="mt-8 px-[var(--inner-x)] text-center">
-        <p className="type-card-title">{p.label}</p>
-        <ul className="type-career mt-2 text-sub">
+      {/* 오른쪽 아래: 이름 · 약력 */}
+      <div className="absolute text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.35)]"
+        style={{ right: "var(--hero-text-x)", bottom: "var(--hero-profile-bottom)" }}>
+        <p className="type-hero-name">{p.label}</p>
+        <ul className="type-hero-career mt-[var(--sp-4)]">
           {p.careers.map((c) => (
-            <li key={c}>{c}</li>
+            <li key={c} className="before:content-['•_']">{c}</li>
           ))}
         </ul>
       </div>
-
-      <Reveal className="mt-6 px-[var(--inner-x)] text-center">
-        <p className="type-hero-lead">
-          <Lines lines={hero.lead} />
-        </p>
-        <ButtonLink href={hero.cta.href} className="type-hero-button mt-6">
-          {hero.cta.label}
-        </ButtonLink>
-      </Reveal>
-    </Section>
+    </section>
   );
 }

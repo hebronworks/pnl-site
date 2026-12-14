@@ -2,42 +2,49 @@
   /cheonan (천안) 페이지 콘텐츠
   ─────────────────────────────────────────────
   • 문구·이미지·링크·반복 목록은 모두 이 파일에서 바꾼다.
-  • 섹션 이름은 화면 파일(components/sections/cheonan/)과 같은 번호·이름을 쓴다.
+  • 변호사 이름·직함·경력·사진은 content/attorneys.ts 에서 바꾼다.
   • 섹션 순서 변경·숨김은 app/cheonan/page.tsx 에서 한다.
-  • 여러 줄 문구는 배열의 한 칸이 한 줄이다. 굵게: { strong: "..." }
+  • 여러 줄 문구는 배열의 한 칸이 한 줄이다.
+      굵게: { strong: "..." }   형광펜 강조: { mark: "..." }
   • 경력·실적·법률 표현은 운영자 확인 없이 추가·변경하지 않는다.
-  • 문구는 명세서 레이어 추출본이다. 실제 모바일 캡처와 대조 전에는 확정본이 아니다.
 */
 import type { ImageAsset, Line } from "./types";
 import { parkSangwoo, parkSeungsoo, type Person } from "./attorneys";
 
-/* ───────── 01 Header · 상단 바 ───────── */
+/* ───────── 01 Header · 상단 바 (화면 위에 고정) ───────── */
 export const header = {
   /** 로고 이미지가 생기면 src 지정. null 이면 brandText 글자를 표시 */
   logo: { src: null, alt: "법률사무소 피앤엘" } as ImageAsset,
   brandText: "법률사무소 피앤엘", // [임시] 원본 상단 바 구성 미확인
-  cta: { label: "문의 남기기", href: "#form" },
+  /** 상단 바 오른쪽 버튼. 원본 확인 전이라 꺼 둠(null). 켜려면 { label: "문의 남기기", href: "#form" } */
+  cta: null as { label: string; href: string } | null,
 };
 
-/** 화면 아래 고정 상담 버튼 */
+/** 화면 아래 고정 상담 버튼 — 원본에는 없어서 app/cheonan/page.tsx 에서 꺼 둠 */
 export const floatingCta = { label: "문의 남기기", href: "#form" };
 
 /* ───────── 02 Hero · 첫 화면 ───────── */
 export const hero = {
-  eyebrow: "· 법무법인 피앤엘 천안지점 ·",
-  title: "천안 변호사 박상우",
-  points: ["서울대 법대, 검사 출신", "40년 법조 경력의 전문성"],
-  /** 사진·이름·약력은 content/attorneys.ts 의 parkSangwoo.hero 에서 수정 */
-  profile: parkSangwoo.hero,
-  lead: ["고향 천안에서 지역주민들을 위한", "최고의 법률 서비스를 제공합니다."] as Line[],
+  /** 큰 제목. 한 칸이 한 줄 */
+  title: [
+    "천안 변호사 박상우",
+    "서울대 법대, 검사 출신",
+    [{ mark: "40년 법조 경력의 전문성" }],
+  ] as Line[],
+  lead: [
+    [{ strong: "고향 천안" }, "에서 지역주민들을 위한"],
+    "최고의 법률 서비스를 제공합니다.",
+  ] as Line[],
   cta: { label: "문의 남기기", href: "#form" },
+  /** 배경 사진·사진 위 이름·약력은 content/attorneys.ts 의 parkSangwoo.hero 에서 수정 */
+  profile: parkSangwoo.hero,
 };
 
 /* ───────── 03 PracticeAreas · 형사 분야 ───────── */
 export const practiceAreas = {
-  title: ["수많은 경험으로", "형사 사건만을 전문적으로 변호합니다."] as Line[],
-  label: "대표적인 형사 분야",
-  /** 순서대로 표시. id 는 바꾸지 않는다 */
+  intro: ["수많은 경험으로", "형사 사건만을 전문적으로 변호합니다."] as Line[],
+  title: "대표적인 형사 분야",
+  /** 2칸씩 순서대로 배치. id 는 바꾸지 않는다 */
   items: [
     { id: "sex-crime", label: "성범죄" },
     { id: "fraud", label: "사기" },
@@ -46,39 +53,54 @@ export const practiceAreas = {
     { id: "traffic", label: "교통" },
     { id: "drugs", label: "마약" },
   ],
-  closing: ["형사 사건을 가장 잘 아는 변호사,", [{ strong: "바로 '검사 출신 변호사'입니다." }]] as Line[],
+  closing: ["형사 사건을 가장 잘 아는 변호사,", [{ mark: "바로 '검사 출신 변호사'입니다." }]] as Line[],
 };
 
-/* ───────── 04 ConsultationTop · 상단 상담 폼 ───────── */
-export const consultationTop = {
-  title: ["신속한 대응이 중요합니다."] as Line[],
-  sub: ["문의를 남겨주시면", "빠르게 연락드리겠습니다."] as Line[],
+/* ───────── 04 · 08 Consultation · 상담 폼 (상단·하단 같은 내용) ───────── */
+export const consultation = {
+  pre: ["신속한 대응이 중요합니다."] as Line[],
+  title: ["문의를 남겨주시면", "빠르게 연락드리겠습니다."] as Line[],
 };
 
-/* ───────── 05 CaseResults · 사례 ───────── */
+/* ───────── 05 CaseResults · 사례 (흐르는 카드) ───────── */
+export type CaseItem = {
+  id: string;
+  /** 카드 제목. 한 칸이 한 줄 */
+  title: string[];
+  /** 제목 아래 작은 설명(선택). 예: "(성착취물제작·배포등)" */
+  note?: string;
+  /** 빨간 도장 안 결과 문구 */
+  result: string;
+};
+
 export const caseResults = {
-  title: ["40여년 법조 경력의 전문성"] as Line[],
-  sub: ["수 많은 사례를 보유하고 있습니다."] as Line[],
+  pre: ["40여년 법조 경력의 전문성"] as Line[],
+  title: ["수 많은 사례를 보유하고 있습니다."] as Line[],
+  /** 흐르는 속도 (1초에 움직이는 px). 클수록 빠름 */
+  speed: 40,
   /**
-   * 사례 카드 목록. 원본 카드 내용·동작(슬라이드/흐르는 카드) 미확인 → 비어 있음.
-   * 비어 있으면 자리표시 카드 2장이 나온다.
-   * 예: { id: "case-001", image: { src: "/images/cheonan/case-001.jpg", alt: "...", focus: "50% 50%" }, caption: "..." }
+   * 사례 카드 — 배열 순서대로 오른쪽에서 왼쪽으로 흐른다. 개수 제한 없음.
+   * 카드가 적으면 화면을 채울 때까지 자동으로 반복된다.
+   * ⚠ 캡처에서 전체 문구가 보인 카드만 넣었다. 나머지 카드 문구를 받으면 아래처럼 추가.
+   *   { id: "case-002", title: ["사건명"], note: "(세부 죄명)", result: "결과" },
    */
-  cases: [] as { id: string; image: ImageAsset; caption?: string }[],
+  items: [
+    { id: "case-001", title: ["강제추행 재범"], result: "약식명령(벌금형)" },
+  ] as CaseItem[],
 };
 
 /* ───────── 06 Attorneys · 전문가들 ───────── */
 export const attorneys = {
-  /**
-   * 천안 페이지에 표시할 변호사와 순서. 각 사람의 정보는 content/attorneys.ts 에서 수정.
-   * 박상우(천안 법률사무소 피앤엘) · 박승수(협력 법무법인 피앤엘) 두 명만 표시.
-   */
+  /** 표시할 변호사와 순서. 각 사람의 정보는 content/attorneys.ts 에서 수정 */
   list: [parkSangwoo, parkSeungsoo] as Person[],
 };
 
 /* ───────── 07 Reasons · 선택 이유 ───────── */
 export const reasons = {
-  title: ["형사 사건은 검사 출신,", "가까운 변호사와 함께 하세요."] as Line[],
+  title: [
+    ["형사 사건은 ", { strong: "검사 출신" }, ","],
+    ["가까운 ", { strong: "변호사" }, "와 함께 하세요."],
+  ] as Line[],
   items: [
     {
       id: "close-defense",
@@ -101,30 +123,24 @@ export const reasons = {
   ],
 };
 
-/* ───────── 08 ConsultationBottom · 하단 상담 폼 ───────── */
-export const consultationBottom = {
-  title: ["신속한 대응이 중요합니다."] as Line[],
-  sub: ["문의를 남겨주시면", "빠르게 연락드리겠습니다."] as Line[],
-};
-
-/* ───────── 09 Closing · 마무리 문구 (원본 Section 10 + 11) ───────── */
+/* ───────── 09 Closing · 마무리 문구 ───────── */
 export const closing = {
   together: {
-    title: ["최고의 전문성을 가지고 의뢰인과 함께 하겠습니다."] as Line[],
-    sub: ["저희와 함께하세요."] as Line[],
+    pre: ["최고의 전문성을 가지고 의뢰인과 함께 하겠습니다."] as Line[],
+    title: ["저희와 함께하세요."] as Line[],
   },
   message: ["의뢰인과 함께", "반드시 기쁨의 순간을 맞이하겠습니다."] as Line[],
 };
 
 /* ───────── 상담 폼 문구 (04·08 공통) ───────── */
 export const form = {
+  consent: { label: "개인정보 처리방침에 동의합니다.", detailLabel: "[자세히 보기]" },
   fields: {
-    name: { label: "성함", placeholder: "성함" },
-    phone: { label: "연락처", placeholder: "연락처" },
-    message: { label: "현재 상황에 관하여 남기실 말씀", placeholder: "현재 상황에 관하여 남기실 말씀" },
+    name: { label: "성함", placeholder: "성함을 입력해주세요", required: true },
+    phone: { label: "연락처", placeholder: "연락처를 입력해주세요", required: true },
+    message: { label: "현재 상황에 관하여 남기실 말씀", placeholder: "상황을 간단히 남겨주세요", required: false },
   },
-  agree: { label: "개인정보 처리방침 동의", detailLabel: "자세히 보기" },
-  submit: { idle: "문의 남기기", sending: "전송 중…" },
+  submit: { idle: "문의 제출", sending: "전송 중…" },
   success: ["문의가 접수되었습니다.", "빠르게 연락드리겠습니다."] as Line[],
   validation: {
     nameRequired: "성함을 입력해 주세요.",

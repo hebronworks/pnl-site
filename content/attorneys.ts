@@ -21,7 +21,7 @@ export type Person = {
   affiliation: string;
   /** 소속 제목 크기: "main" 36px / "partner" 26px */
   affiliationStyle: "main" | "partner";
-  /** 전문가 소개용 프로필 사진 (배경 투명 원본) */
+  /** 전문가 소개용 프로필 사진 (배경 투명 원본, 회색 원 안에 표시) */
   portrait: ImageAsset;
   /** 전문가 소개 경력 (위에서부터 순서대로) */
   careers: string[];
@@ -38,7 +38,8 @@ export const parkSangwoo = {
     src: "/images/cheonan/attorney-park-sangwoo.png", // 원본 800×1120
     alt: "박상우 대표 변호사",
     ratio: "800 / 1120",
-    focus: "50% 15%",
+    zoom: 0.86, // 원 안 사진 크기 = 원 지름 × 0.86 (클수록 인물이 커짐) — 캡처 기준
+    offsetY: 0, // 원 위쪽에서 사진을 띄우는 간격(px). 늘리면 인물이 아래로 내려감
   },
   careers: [
     "제26회 사법시험 합격",
@@ -56,7 +57,9 @@ export const parkSangwoo = {
       src: "/images/cheonan/hero-park-sangwoo-office.png", // 원본 864×1413
       alt: "사무실 책상에 앉은 박상우 대표변호사",
       ratio: "864 / 1413",
-      focus: "50% 60%",
+      focus: "50% 50%",
+      zoom: 1.41, // 캡처와 같은 확대 — 인물이 크게 보이도록
+      zoomOrigin: "50% 82%", // 확대 기준점(책상 쪽)
     } as ImageAsset,
     careers: [
       "서울대학교 법과대학 졸업",
@@ -79,7 +82,8 @@ export const parkSeungsoo = {
     src: "/images/cheonan/attorney-park-seungsoo.png", // 원본 799×1198
     alt: "박승수 변호사",
     ratio: "799 / 1198",
-    focus: "50% 10%",
+    zoom: 0.82,
+    offsetY: 22,
   },
   careers: [
     "고려대학교 법과대학 법학과",

@@ -7,12 +7,15 @@ import { site } from "@/content/site";
 import { Lines } from "./Lines";
 
 type Status = "idle" | "sending" | "success" | "error";
+type FieldKey = "name" | "phone" | "message";
 
 /**
  * 상단(04)·하단(08)에서 함께 쓰는 공통 상담 폼.
+ * 순서: 개인정보 동의 → 성함* → 연락처* → 남기실 말씀 → 문의 제출
  * 문구는 content/cheonan.ts 의 form 에서 바꾼다. 인스턴스마다 useId 로 입력 id 가 겹치지 않는다.
+ * 동의 체크는 기본 해제 상태(사용자가 직접 체크해야 함).
  */
-export function ConsultForm({ tone = "light" }: { tone?: "dark" | "light" }) {
+export function ConsultForm() {
   const uid = useId();
   const [values, setValues] = useState<ConsultInput>({ name: "", phone: "", message: "", agree: false });
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -72,30 +75,31 @@ export function ConsultForm({ tone = "light" }: { tone?: "dark" | "light" }) {
     requestAnimationFrame(() => statusRef.current?.focus());
   }
 
-  const dark = tone === "dark";
-  const inputCls = `w-full rounded-lg border px-4 py-3.5 text-[16px] tracking-[-0.03em] outline-none transition focus:ring-2 ${
-    dark
-      ? "border-white/20 bg-white/[0.06] text-white placeholder:text-white/45 focus:border-white/60 focus:ring-white/20"
-      : "border-line bg-white text-ink placeholder:text-black/35 focus:border-topbar focus:ring-topbar/15"
-  }`;
-  const ec = `mt-1.5 text-[13px] ${dark ? "text-[#ff9b9b]" : "text-[#c62828]"}`;
-  const f = copy.fields;
+  const inputCls =
+    "type-input block w-full rounded-[var(--radius-xl)] border border-input-line bg-input px-[var(--sp-12)] text-ink outline-none transition placeholder:text-black/40 focus:border-closing focus:bg-white";
+  const errCls = "mt-[var(--sp-4)] text-[13px] text-required";
 
   if (status === "success") {
     return (
-      <p
-        ref={statusRef}
-        tabIndex={-1}
-        role="status"
-        className={`rounded-lg p-6 text-center text-[15px] leading-relaxed ${dark ? "bg-white/10 text-white" : "bg-black/[0.04] text-ink"}`}
-      >
+      <p ref={statusRef} tabIndex={-1} role="status" className="type-body rounded-[var(--radius-xl)] bg-input p-[var(--sp-24)] text-center">
         <Lines lines={copy.success} />
       </p>
     );
   }
 
+  const Label = ({ k }: { k: FieldKey }) => (
+    <label htmlFor={`${uid}-${k}`} className="type-label block text-label">
+      {copy.fields[k].label}
+      {copy.fields[k].required && (
+        <span className="text-required" aria-hidden="true"> *</span>
+      )}
+      {copy.fields[k].required && <span className="sr-only"> (필수)</span>}
+    </label>
+  );
+
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4" aria-busy={status === "sending"}>
+    <form onSubmit={onSubmit} noValidate aria-busy={status === "sending"} className="flex flex-col">
+      {/* 허니팟: 보조기기와 화면에서 숨김 */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
           website
@@ -103,68 +107,79 @@ export function ConsultForm({ tone = "light" }: { tone?: "dark" | "light" }) {
         </label>
       </div>
 
+      {/* 개인정보 동의 */}
       <div>
-        <label htmlFor={`${uid}-name`} className="sr-only">{f.name.label}</label>
-        <input
-          id={`${uid}-name`} name="name" autoComplete="name" placeholder={f.name.placeholder}
-          maxLength={LIMITS.name} value={values.name} onChange={(e) => set("name", e.target.value)}
-          aria-invalid={!!errors.name} aria-describedby={errors.name ? `${uid}-name-err` : undefined}
-          className={inputCls}
-        />
-        {errors.name && <p id={`${uid}-name-err`} className={ec}>{errors.name}</p>}
-      </div>
-
-      <div>
-        <label htmlFor={`${uid}-phone`} className="sr-only">{f.phone.label}</label>
-        <input
-          id={`${uid}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="tel"
-          placeholder={f.phone.placeholder} maxLength={LIMITS.phone} value={values.phone}
-          onChange={(e) => set("phone", e.target.value)} aria-invalid={!!errors.phone}
-          aria-describedby={errors.phone ? `${uid}-phone-err` : undefined} className={inputCls}
-        />
-        {errors.phone && <p id={`${uid}-phone-err`} className={ec}>{errors.phone}</p>}
-      </div>
-
-      <div>
-        <label htmlFor={`${uid}-message`} className="sr-only">{f.message.label}</label>
-        <textarea
-          id={`${uid}-message`} name="message" rows={4} placeholder={f.message.placeholder}
-          maxLength={LIMITS.message} value={values.message} onChange={(e) => set("message", e.target.value)}
-          aria-invalid={!!errors.message} className={`${inputCls} resize-none`}
-        />
-        {errors.message && <p className={ec}>{errors.message}</p>}
-      </div>
-
-      <div>
-        <div className={`flex items-center justify-between gap-3 text-[14px] tracking-[-0.03em] ${dark ? "text-white/85" : "text-sub"}`}>
-          <label htmlFor={`${uid}-agree`} className="flex min-h-11 cursor-pointer items-center gap-2.5">
-            <input
-              id={`${uid}-agree`} type="checkbox" checked={values.agree}
-              onChange={(e) => set("agree", e.target.checked)} aria-invalid={!!errors.agree}
-              className="h-5 w-5 shrink-0 accent-[var(--c-button)]"
-            />
-            {copy.agree.label}
+        <div className="type-consent flex min-h-11 items-center gap-[var(--sp-10)] text-sub">
+          <input
+            id={`${uid}-agree`}
+            type="checkbox"
+            checked={values.agree}
+            onChange={(e) => set("agree", e.target.checked)}
+            aria-invalid={!!errors.agree}
+            aria-describedby={errors.agree ? `${uid}-agree-err` : undefined}
+            className="h-[18px] w-[18px] shrink-0 accent-[var(--c-check)]"
+          />
+          <label htmlFor={`${uid}-agree`} className="cursor-pointer">
+            {copy.consent.label}
           </label>
-          <a
-            href={site.links.privacy.href} target="_blank" rel="noopener noreferrer"
-            className="min-h-11 shrink-0 content-center underline underline-offset-2"
-          >
-            {copy.agree.detailLabel}
+          <a href={site.links.privacy.href} target="_blank" rel="noopener noreferrer" className="-ml-[6px] underline underline-offset-2">
+            {copy.consent.detailLabel}
           </a>
         </div>
-        {errors.agree && <p className={ec}>{errors.agree}</p>}
+        {errors.agree && <p id={`${uid}-agree-err`} className={errCls}>{errors.agree}</p>}
       </div>
 
-      <button
-        type="submit" disabled={status === "sending"}
-        className="flex h-14 w-full items-center justify-center rounded-lg bg-button text-[16px] font-bold tracking-[-0.03em] text-button-text transition disabled:opacity-60"
-      >
-        {status === "sending" ? copy.submit.sending : copy.submit.idle}
-      </button>
+      <div className="mt-[var(--sp-4)] flex flex-col gap-[var(--sp-20)]">
+        {/* 성함 */}
+        <div>
+          <Label k="name" />
+          <input
+            id={`${uid}-name`} name="name" autoComplete="name" placeholder={copy.fields.name.placeholder}
+            maxLength={LIMITS.name} value={values.name} onChange={(e) => set("name", e.target.value)}
+            aria-required="true" aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? `${uid}-name-err` : undefined}
+            className={`${inputCls} mt-[var(--sp-8)]`} style={{ height: "var(--field-h)" }}
+          />
+          {errors.name && <p id={`${uid}-name-err`} className={errCls}>{errors.name}</p>}
+        </div>
+
+        {/* 연락처 */}
+        <div>
+          <Label k="phone" />
+          <input
+            id={`${uid}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="tel"
+            placeholder={copy.fields.phone.placeholder} maxLength={LIMITS.phone} value={values.phone}
+            onChange={(e) => set("phone", e.target.value)} aria-required="true" aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? `${uid}-phone-err` : undefined}
+            className={`${inputCls} mt-[var(--sp-8)]`} style={{ height: "var(--field-h)" }}
+          />
+          {errors.phone && <p id={`${uid}-phone-err`} className={errCls}>{errors.phone}</p>}
+        </div>
+
+        {/* 남기실 말씀 */}
+        <div>
+          <Label k="message" />
+          <textarea
+            id={`${uid}-message`} name="message" placeholder={copy.fields.message.placeholder}
+            maxLength={LIMITS.message} value={values.message} onChange={(e) => set("message", e.target.value)}
+            aria-invalid={!!errors.message}
+            className={`${inputCls} mt-[var(--sp-8)] resize-y py-[var(--sp-12)]`} style={{ height: "var(--textarea-h)" }}
+          />
+          {errors.message && <p className={errCls}>{errors.message}</p>}
+        </div>
+
+        <button
+          type="submit" disabled={status === "sending"}
+          className="type-submit flex w-full items-center justify-center rounded-[var(--radius-xl)] bg-button text-button-text transition disabled:opacity-60"
+          style={{ height: "var(--field-h)" }}
+        >
+          {status === "sending" ? copy.submit.sending : copy.submit.idle}
+        </button>
+      </div>
 
       <p
         ref={statusRef} tabIndex={-1} role="alert"
-        className={`text-[14px] leading-relaxed ${status === "error" ? "" : "sr-only"} ${dark ? "text-[#ffb4b4]" : "text-[#c62828]"}`}
+        className={`mt-[var(--sp-12)] text-[14px] leading-relaxed text-required ${status === "error" ? "" : "sr-only"}`}
       >
         {status === "error" ? errorMsg : ""}
       </p>
