@@ -1,22 +1,21 @@
-/** 공통 버튼형 링크. 색은 styles/tokens.css 의 --c-button 에서 바꾼다. */
+/** 공통 버튼형 링크. 색은 styles/tokens.css 에서 바꾼다. */
 export function ButtonLink({
   href,
   children,
+  variant = "hero",
   className = "",
-  shape = "pill",
 }: {
   href: string;
   children: React.ReactNode;
+  /** hero = 히어로 '문의 남기기'(120×40) */
+  variant?: "hero";
   className?: string;
-  shape?: "pill" | "block";
 }) {
-  const shapeCls =
-    shape === "pill" ? "h-12 rounded-full px-8" : "h-[52px] w-full rounded-lg";
+  const variants = {
+    hero: "type-hero-button h-10 min-w-[120px] rounded-[var(--radius-md)] bg-hero-button px-[var(--sp-20)] text-white",
+  };
   return (
-    <a
-      href={href}
-      className={`inline-flex items-center justify-center bg-button text-button-text ${shapeCls} ${className}`}
-    >
+    <a href={href} className={`inline-flex items-center justify-center ${variants[variant]} ${className}`}>
       {children}
     </a>
   );

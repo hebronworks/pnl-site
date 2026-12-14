@@ -1,9 +1,11 @@
 /*
-  공통 디자인 토큰
+  공통 디자인 토큰 (디자인 시스템)
   ─────────────────────────────────────────────
-  [확인]  = Framer 440px 화면에서 직접 확인한 값 (명세서 추가지침 B)
-  [임시]  = 참고값이 없어 임시로 둔 값. 실제 모바일 캡처로 확정해야 함.
-  값을 바꾸면 이 변수를 쓰는 모든 섹션에 함께 반영된다.
+  [확인] = Framer 440px 화면에서 직접 확인한 값 → 바꾸지 않는다
+  [측정] = 운영자가 준 모바일 캡처(440px 기준 환산)에서 측정한 값
+  [임시] = 근거 자료가 없어 임시로 둔 값
+
+  섹션은 아래 토큰만 조합해서 쓴다. 숫자를 섹션 파일에 직접 쓰지 않는다.
 */
 :root {
   color-scheme: light; /* 다크모드 자동 전환 방지 */
@@ -11,26 +13,71 @@
   /* ── 색 ───────────────────────────── */
   --c-topbar: rgb(41, 55, 49);          /* [확인] 상단 바 */
   --c-attorneys-bg: rgb(39, 56, 46);    /* [확인] 전문가 영역 배경 */
-  --c-closing-bg: rgb(34, 49, 42);      /* [확인] 하단 메시지·푸터 배경 */
+  --c-closing-bg: rgb(34, 49, 42);      /* [확인] 하단 메시지·푸터 배경 · [측정] 폼 제출 버튼·이유 번호 띠도 같은 색 */
   --c-cases-bg: rgb(250, 250, 250);     /* [확인] 사례 배경 */
   --c-footer-line: rgb(58, 74, 67);     /* [확인] 푸터 구분선 */
   --c-text-sub: rgb(102, 102, 102);     /* [확인] 본문 보조색 */
   --c-footer-sub: rgb(200, 200, 200);   /* [확인] 푸터 보조색 */
-  --c-highlight: rgb(250, 242, 182);    /* [확인] 일부 강조 — 사용 위치 미확인, 아직 미적용 */
+  --c-highlight: rgb(250, 242, 182);    /* [확인] 강조 형광 — [측정] 히어로 3번째 줄, 형사 분야 마지막 줄 */
 
-  --c-text: #111111;                    /* [임시] 본문 기본색 */
-  --c-page: #ffffff;                    /* [임시] 기본 섹션 배경 */
-  --c-line: #e5e5e5;                    /* [임시] 밝은 영역 테두리 */
-  --c-button: var(--c-topbar);          /* [임시] 버튼 배경 — 실제 버튼색 미확인 */
-  --c-button-text: #ffffff;             /* [임시] */
+  --c-text: #000000;                    /* [측정] 본문 기본색 */
+  --c-page: #ffffff;                    /* [측정] 기본 섹션 배경 */
+  --c-hero-button: rgb(38, 70, 67);     /* [측정] 히어로 '문의 남기기' 버튼 */
+  --c-button: var(--c-closing-bg);      /* [측정] 폼 제출 버튼 */
+  --c-button-text: #ffffff;
+  --c-outline: #1f1f1f;                 /* [측정] 형사 분야 칩·이유 카드 테두리 */
+  --c-card-line: #dddddd;               /* [측정] 사례 카드 테두리·구분선 */
+  --c-input-bg: #f4f4f4;                /* [측정] 입력칸 배경 */
+  --c-input-line: #e6e6e6;              /* [측정] 입력칸 테두리 */
+  --c-label: #555555;                   /* [측정] 폼 라벨 */
+  --c-required: rgb(198, 74, 65);       /* [측정] 필수 표시(*) */
+  --c-check: rgb(59, 130, 246);         /* [측정] 동의 체크박스 */
+  --c-stamp: rgb(235, 50, 26);          /* [측정] 사례 결과 도장 */
+  --c-photo-circle: #a0a0a0;            /* [측정] 변호사 원형 사진 배경 */
   --c-outside: #e8e8e6;                 /* [임시] 500px 바깥 여백 — 운영자 확인 후 확정 */
 
   /* ── 폰트 ─────────────────────────── */
   --font-main: "Noto Sans KR Variable", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; /* [확인] */
 
-  /* ── 고정 요소 높이 ───────────────── */
-  --header-h: 56px;                     /* [임시] 상단 바 높이 */
-  --cta-h: 64px;                        /* [임시] 하단 고정 버튼 영역 높이 */
+  /* ── 글자 크기 단계 ──────────────────
+     캡처의 글자 폭을 같은 폰트로 역산한 값. 섹션은 이 단계만 쓴다. */
+  --fs-12: 12px;  /* [측정] 동의 문구 */
+  --fs-13: 13px;  /* [측정] 폼 라벨 */
+  --fs-14: 14px;  /* [확인] 푸터·버튼 */
+  --fs-16: 16px;  /* [측정] 경력·카드 본문·입력칸 (iOS 확대 방지 최소 16px) */
+  --fs-20: 20px;  /* [확인] 히어로 설명 · [측정] 히어로 약력·사례 제목 */
+  --fs-23: 23px;  /* [측정] 섹션 머리말·형사 분야 칩·도장 */
+  --fs-24: 24px;  /* [확인] 변호사 직함·이유 번호 */
+  --fs-26: 26px;  /* [확인] 협력 법무법인 제목 */
+  --fs-27: 27px;  /* [측정] 섹션 제목·히어로 제목 */
+  --fs-36: 36px;  /* [확인] 전문가 영역 제목 */
+  --fs-40: 40px;  /* [확인] 변호사 이름 */
+
+  /* ── 간격 단계 ─────────────────────── */
+  --sp-4: 4px;
+  --sp-8: 8px;
+  --sp-10: 10px;
+  --sp-12: 12px;
+  --sp-16: 16px;
+  --sp-20: 20px;
+  --sp-24: 24px;
+  --sp-30: 30px;
+  --sp-40: 40px;
+  --sp-48: 48px;
+  --sp-60: 60px;
+  --sp-100: 100px;
+  --sp-120: 120px;
+
+  /* ── 모서리 ───────────────────────── */
+  --radius-sm: 4px;    /* 도장 */
+  --radius-md: 6px;    /* 히어로 버튼 [측정] */
+  --radius-lg: 8px;    /* 이유 카드·사례 카드 [측정] */
+  --radius-xl: 10px;   /* 입력칸·제출 버튼 [측정] */
+  --radius-full: 999px;
+
+  /* ── 고정 요소 ─────────────────────── */
+  --header-h: 56px;                     /* [임시] 상단 바 높이 — 상단 캡처 필요 */
+  --cta-h: 64px;                        /* 하단 고정 버튼(현재 꺼져 있음) */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -47,45 +94,99 @@
   --pad-closing: 60px 0 60px 0;         --gap-closing: 0px;
   --pad-footer: 50px 30px 50px 40px;    --gap-footer: 25px;
 
-  /* 02 Hero: 사진 위 문구 시작 위치 (Hero 위쪽 내부여백 60px 을 사진 안쪽에 적용) */
-  --hero-text-top: 60px;
+  /* ── 섹션별 세부 값 [측정] ─────────── */
+  --inner-x: 20px;                      /* 좌우 0px 섹션 안 글·폼 블록 좌우 여백 */
 
-  /* 06 Attorneys 카드 내부 간격 [임시] */
-  --attorney-photo-w: 340px;            /* 프로필 사진 최대 폭 */
-  --attorney-title-to-photo: 28px;      /* 소속 제목 → 사진 */
-  --attorney-photo-to-name: 28px;       /* 사진 → 이름 */
-  --attorney-name-to-role: 12px;        /* 이름 → 직함 */
-  --attorney-role-to-careers: 20px;     /* 직함 → 경력 */
+  --hero-ratio: 440 / 792;              /* 히어로 사진 영역 비율 */
+  --hero-text-x: 32px;                  /* 히어로 문구 좌우 여백 */
+  --hero-text-top: 24px;                /* 상단 바 아래 → 히어로 제목 (원본 60px 중 상단 바에 가린 부분 제외) */
+  --hero-profile-bottom: 40px;          /* 히어로 약력 블록 아래 여백 */
 
-  /* 좌우 0px 섹션 안의 글 블록 좌우 여백 */
-  --inner-x: 20px;                      /* [임시] 캡처로 확인 필요 */
+  --chip-h: 68px;                       /* 형사 분야 칩 높이 */
+  --chip-border: 2px;
+
+  --consult-form-gap: var(--sp-40);     /* 폼 제목 → 입력 영역 (상·하단 동일) */
+  --field-h: 52px;                      /* 입력칸·제출 버튼 높이 */
+  --textarea-h: 100px;
+
+  --ticker-card-w: 218px;               /* 사례 카드 폭 */
+  --ticker-card-h: 180px;               /* 사례 카드 높이 */
+  --ticker-gap: 10px;
+  --ticker-pad-y: 40px;
+
+  --circle-d: 250px;                    /* 변호사 원형 사진 지름 */
+
+  --reasons-list-x: 18px;               /* 이유 카드 추가 좌우 여백 (섹션 20px + 18px) */
+  --reason-strip-w: 48px;               /* 이유 카드 번호 띠 폭 */
 }
 
 /*
   ── 글자 스타일 ──
-  type-* 클래스 하나가 크기/두께/행간/자간을 함께 정한다.
+  type-* 클래스 하나가 크기/두께/행간/자간을 함께 정한다. 섹션은 이 클래스만 쓴다.
 */
+.type-hero-title     { font-size: var(--fs-27); font-weight: 700; line-height: 1.3;  letter-spacing: -0.04em; } /* [측정] */
+.type-hero-lead      { font-size: var(--fs-20); font-weight: 400; line-height: 1.2;  letter-spacing: -0.04em; } /* [확인] */
+.type-hero-button    { font-size: var(--fs-14); font-weight: 500;                    letter-spacing: -0.03em; } /* [확인] */
+.type-hero-name      { font-size: var(--fs-24); font-weight: 700; line-height: 1.3;  letter-spacing: -0.04em; } /* [측정] */
+.type-hero-career    { font-size: var(--fs-20); font-weight: 500; line-height: 1.5;  letter-spacing: -0.04em; } /* [측정] */
 
-/* [확인] */
-.type-attorneys-title  { font-size: 36px; font-weight: 700; line-height: 1.3; letter-spacing: -0.04em; }
-.type-partner-title    { font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -0.04em; }
-.type-attorney-name    { font-size: 40px; font-weight: 700; line-height: 1;   letter-spacing: -0.03em; }
-.type-attorney-role    { font-size: 24px; font-weight: 300; line-height: 1;   letter-spacing: -0.03em; }
-.type-hero-lead        { font-size: 20px; font-weight: 400; line-height: 1.2; letter-spacing: -0.04em; }
-.type-hero-button      { font-size: 14px; font-weight: 500;                   letter-spacing: -0.03em; }
-.type-reason-no        { font-size: 24px; font-weight: 700; line-height: 1;   letter-spacing: -0.03em; }
-.type-footer-name      { font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -0.05em; }
-.type-footer-text      { font-size: 14px; font-weight: 400; line-height: 1.3; letter-spacing: -0.05em; }
+.type-pre            { font-size: var(--fs-23); font-weight: 400; line-height: 1.3;  letter-spacing: -0.04em; } /* [측정] 섹션 머리말 */
+.type-heading        { font-size: var(--fs-27); font-weight: 800; line-height: 1.35; letter-spacing: -0.04em; } /* [측정] 섹션 제목 */
+.type-heading-soft   { font-size: var(--fs-27); font-weight: 700; line-height: 1.35; letter-spacing: -0.04em; } /* [측정] 일부만 굵은 제목 */
+.type-chip           { font-size: var(--fs-23); font-weight: 800; line-height: 1.2;  letter-spacing: -0.04em; } /* [측정] */
 
-/* [임시] 참고값 없음 — 캡처 확인 후 수정 */
-.type-section-title    { font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -0.04em; }
-.type-section-sub      { font-size: 16px; font-weight: 400; line-height: 1.5;  letter-spacing: -0.03em; }
-.type-hero-title       { font-size: 34px; font-weight: 800; line-height: 1.2;  letter-spacing: -0.04em; }
-.type-hero-point       { font-size: 18px; font-weight: 500; line-height: 1.4;  letter-spacing: -0.03em; }
-.type-hero-eyebrow     { font-size: 14px; font-weight: 500; line-height: 1.4;  letter-spacing: -0.02em; }
-.type-label            { font-size: 15px; font-weight: 700; line-height: 1.4;  letter-spacing: -0.03em; }
-.type-chip             { font-size: 17px; font-weight: 600; line-height: 1.2;  letter-spacing: -0.03em; }
-.type-card-title       { font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -0.04em; }
-.type-body             { font-size: 15px; font-weight: 400; line-height: 1.6;  letter-spacing: -0.03em; }
-.type-career           { font-size: 14px; font-weight: 400; line-height: 1.55; letter-spacing: -0.03em; }
-.type-closing          { font-size: 24px; font-weight: 700; line-height: 1.4;  letter-spacing: -0.04em; }
+.type-attorneys-title { font-size: var(--fs-36); font-weight: 700; line-height: 1.3; letter-spacing: -0.04em; } /* [확인] */
+.type-partner-title  { font-size: var(--fs-26); font-weight: 700; line-height: 1.3;  letter-spacing: -0.04em; } /* [확인] */
+.type-attorney-name  { font-size: var(--fs-40); font-weight: 700; line-height: 1;    letter-spacing: -0.03em; } /* [확인] */
+.type-attorney-role  { font-size: var(--fs-24); font-weight: 300; line-height: 1;    letter-spacing: -0.03em; } /* [확인] */
+.type-career         { font-size: var(--fs-16); font-weight: 400; line-height: 1.4;  letter-spacing: -0.04em; } /* [측정] */
+
+.type-reason-no      { font-size: var(--fs-24); font-weight: 700; line-height: 1;    letter-spacing: -0.03em; } /* [확인] */
+.type-reason-title   { font-size: var(--fs-16); font-weight: 700; line-height: 1.4;  letter-spacing: -0.04em; } /* [측정] */
+.type-body           { font-size: var(--fs-16); font-weight: 400; line-height: 1.3;  letter-spacing: -0.04em; } /* [측정] */
+
+.type-case-title     { font-size: var(--fs-20); font-weight: 400; line-height: 1.3;  letter-spacing: -0.04em; } /* [측정] */
+.type-case-note      { font-size: var(--fs-14); font-weight: 400; line-height: 1.3;  letter-spacing: -0.04em; } /* [임시] */
+.type-stamp          { font-size: var(--fs-26); font-weight: 800; line-height: 1.2;  letter-spacing: -0.04em; } /* [측정] */
+
+.type-consent        { font-size: var(--fs-12); font-weight: 400; line-height: 1.4; } /* [측정] */
+.type-label          { font-size: var(--fs-13); font-weight: 500; line-height: 1.4; } /* [측정] */
+.type-input          { font-size: var(--fs-16); font-weight: 400; line-height: 1.4; } /* 캡처는 약 14px — iOS 확대 방지로 16px */
+.type-submit         { font-size: var(--fs-16); font-weight: 700; letter-spacing: -0.03em; } /* [측정] */
+
+.type-closing        { font-size: var(--fs-27); font-weight: 700; line-height: 1.35; letter-spacing: -0.04em; } /* [측정] */
+.type-footer-name    { font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -0.05em; } /* [확인] */
+.type-footer-text    { font-size: var(--fs-14); font-weight: 400; line-height: 1.3; letter-spacing: -0.05em; } /* [확인] */
+.type-footer-heading { font-size: var(--fs-14); font-weight: 700; line-height: 1.3; letter-spacing: -0.05em; } /* [측정] */
+
+/* 형광펜 강조: 글자 아래쪽 절반에 강조색 — 콘텐츠에서 { mark: "..." } 로 지정 */
+.mark {
+  font-weight: 800;
+  background: linear-gradient(transparent 55%, var(--c-highlight) 55%, var(--c-highlight) 95%, transparent 95%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/*
+  ── 히어로: 440px 보다 좁은 폰에서만 사진 위 글자·여백을 같은 비율로 줄인다 ──
+  사진 위에 글자를 얹은 구성이라, 좁은 화면에서 글자만 그대로면 얼굴을 가린다.
+  440px 이상(500px 포함)에서는 위 [확인]/[측정] 크기 그대로이며 커지지 않는다.
+  cqw = 히어로 폭의 1%. 예) 27px × (100 / 440) = 6.136cqw
+*/
+.hero {
+  container-type: inline-size;
+  --hero-text-x: min(32px, 7.273cqw);
+  --hero-text-top: min(24px, 5.455cqw);
+  --hero-profile-bottom: min(40px, 9.091cqw);
+  --gap-hero: min(10px, 2.273cqw);
+}
+.hero .type-hero-title  { font-size: min(var(--fs-27), 6.136cqw); }
+.hero .type-hero-lead   { font-size: min(var(--fs-20), 4.545cqw); }
+.hero .type-hero-name   { font-size: min(var(--fs-24), 5.455cqw); }
+.hero .type-hero-career { font-size: min(var(--fs-20), 4.545cqw); }
+.hero .hero-button {
+  font-size: min(var(--fs-14), 3.182cqw);
+  height: min(40px, 9.091cqw);
+  min-width: min(120px, 27.273cqw);
+  padding-inline: min(20px, 4.545cqw);
+}

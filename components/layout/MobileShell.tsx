@@ -3,14 +3,15 @@
  * 고정 상단 바·하단 버튼 높이만큼 위아래 여백을 확보한다(안전 영역 포함).
  * 확대/축소로 500px 을 흉내내지 않는다.
  */
-export function MobileShell({ children }: { children: React.ReactNode }) {
+export function MobileShell({ children, bottomSpace = false }: { children: React.ReactNode; bottomSpace?: boolean }) {
   return (
     <main
       id="top"
       className="app-column min-h-dvh bg-page"
       style={{
         paddingTop: "calc(var(--header-h) + var(--safe-top))",
-        paddingBottom: "calc(var(--cta-h) + var(--safe-bottom))",
+        // 하단 고정 버튼을 켰을 때만 그 높이만큼 아래 여백을 둔다
+        paddingBottom: bottomSpace ? "calc(var(--cta-h) + var(--safe-bottom))" : "var(--safe-bottom)",
       }}
     >
       {children}
