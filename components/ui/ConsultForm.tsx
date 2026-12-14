@@ -40,6 +40,13 @@ export function ConsultForm({ tone = "light" }: { tone?: "dark" | "light" }) {
       document.getElementById(`${uid}-${Object.keys(errs)[0]}`)?.focus();
       return;
     }
+    // GitHub Pages 같은 정적 미리보기에는 접수 서버가 없다 → 전송하지 않고 미연결 안내
+    if (process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1") {
+      setErrorMsg(copy.errors.not_configured);
+      setStatus("error");
+      requestAnimationFrame(() => statusRef.current?.focus());
+      return;
+    }
     setStatus("sending");
     setErrorMsg("");
     try {

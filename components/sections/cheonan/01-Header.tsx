@@ -12,7 +12,7 @@ export function Header() {
       >
         <a href="#top" className="flex min-w-0 items-center">
           {header.logo.src ? (
-            <Image src={header.logo.src} alt={header.logo.alt} width={120} height={28} priority className="h-7 w-auto" />
+            <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${header.logo.src}`} alt={header.logo.alt} width={120} height={28} priority className="h-7 w-auto" />
           ) : (
             <span className="truncate text-[15px] font-bold tracking-[-0.04em]">{header.brandText}</span>
           )}

@@ -42,7 +42,8 @@ export function Media({
   return (
     <div className={`relative w-full overflow-hidden ${className}`} style={{ aspectRatio: ratio }}>
       <Image
-        src={image.src}
+        // GitHub Pages 미리보기처럼 하위 경로에 배포할 때는 경로 앞에 basePath 를 붙인다
+        src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${image.src}`}
         alt={image.alt}
         fill
         sizes="(max-width: 500px) 100vw, 500px"

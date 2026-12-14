@@ -1,0 +1,50 @@
+# GitHub Pages 미리보기 자동 배포
+# main 에 반영될 때마다 https://hebronworks.github.io/pnl-site/cheonan/ 을 갱신한다.
+# 정적 미리보기라 상담 폼은 '미연결' 안내만 표시되고, 검색 엔진에는 노출하지 않는다(noindex).
+name: GitHub Pages 미리보기
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # 정적 사이트에는 서버가 없으므로 상담 API 는 빌드에서 제외한다
+      - run: rm -rf app/api
+      - run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_BASE_PATH: /pnl-site
+          NEXT_PUBLIC_STATIC_PREVIEW: "1"
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}cheonan/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
