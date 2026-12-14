@@ -16,8 +16,8 @@ export const header = {
   /** 로고 이미지가 생기면 src 지정. null 이면 brandText 글자를 표시 */
   logo: { src: null, alt: "법률사무소 피앤엘" } as ImageAsset,
   brandText: "법률사무소 피앤엘", // [임시] 원본 상단 바 구성 미확인
-  /** 상단 바 오른쪽 버튼. 원본 확인 전이라 꺼 둠(null). 켜려면 { label: "문의 남기기", href: "#form" } */
-  cta: null as { label: string; href: string } | null,
+  /** 상단 바 오른쪽 버튼 — 누르면 상단 상담 폼(#form)으로 스크롤. 숨기려면 null */
+  cta: { label: "문의하기", href: "#form" } as { label: string; href: string } | null,
 };
 
 /** 화면 아래 고정 상담 버튼 — 원본에는 없어서 app/cheonan/page.tsx 에서 꺼 둠 */
